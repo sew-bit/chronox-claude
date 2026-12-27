@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
+<title>CHRONOSx</title>
+<link rel="stylesheet" href="fonts.css"/>
+<link rel="stylesheet" href="styles.css"/>
+<link rel="stylesheet" href="mobile.css"/>
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <div class="day-nav-inline">
+      <button onclick="navigateDay(-1)" aria-label="Previous day">‹</button>
+      <button class="day-date" id="dayNavDate" onclick="goToToday()" aria-label="Return to today">Today</button>
+      <button onclick="navigateDay(1)" aria-label="Next day">›</button>
+    </div>
+    <div class="appbar-title" id="appbarTitle"></div>
+    <button class="appbar-btn" id="settingsBtn" aria-label="Settings">⚙</button>
+  </header>
+
+  <main class="main-layout">
+    <section class="view active" id="view-today">
+      <div class="activity-pills" id="activityPills"></div>
+      <div class="today-tools">
+        <button class="tool-chip" id="splitBtn" onclick="toggleSplitMode()">✂ Split: OFF</button>
+        <button class="tool-chip" id="rangeBtn" aria-pressed="false">⇥ Start–End: OFF</button>
+        <span class="today-hint" id="todayHint">Pick an activity, then slide or tap</span>
+      </div>
+      <div class="hour-grid" id="hourGrid"></div>
+      <div class="sb-mf-nudge" id="mfNudge" onclick="openAnalysisTab('time')"></div>
+        <div class="streak-section">
+          <button class="streak-jump-btn" onclick="openStreakJump()" title="Jump to date">›</button>
+          <input type="date" id="streakJumpInput" class="streak-jump-input" onchange="jumpToStreakDate(this.value)">
+          <div class="streak-controls-row" id="streakControlsRow">
+            <div class="stream-toggle-row">
+              <button class="stream-icon-btn" id="streakViewBtn" onclick="setStreakView('heatmap')" title="Heatmap view">🔥</button>
+              <button class="stream-icon-btn" id="timelineViewBtn" onclick="setStreakView('timeline')" title="Daily timeline strips">▤</button>
+            </div>
+          </div>
+          <div class="streak-dow-row" id="streakDowRow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="streak-grid" id="streakGrid" style="display:none"></div>
+          <div class="stream-wrap" id="timelineWrap" style="display:none">
+            <div class="timeline-nav-row">
+              <button class="timeline-nav-btn" onclick="shiftTimelineWeek(-1)" title="Previous week">‹</button>
+              <span class="timeline-week-label" id="timelineWeekLabel">this week</span>
+              <button class="timeline-nav-btn" onclick="shiftTimelineWeek(1)" title="Next week" id="timelineNextBtn">›</button>
+            </div>
+            <div class="stream-svg-wrap" id="timelineSvgWrap">
+              <div class="stream-tooltip" id="timelineTooltip"></div>
+            </div>
+            <div class="stream-legend" id="timelineLegend"></div>
+          </div>
+        </div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <h2>View</h2>
+      <button class="flyout-item" onclick="openCategoryEditor()">⚙ Customize categories</button>
+      <button class="flyout-item day-start-menu-item" onclick="openDayStartModal()">🕐 Day starts <span id="dayStartLabel">00:00</span></button>
+      <button class="flyout-item" onclick="toggleGridShape()">▦ Hour grid (columns×rows): <span id="gridShapeLabel">3×8</span></button>
+      <button class="flyout-item" onclick="toggleGridFlow()">▤ Grid fill: <span id="gridFlowLabel">Horizontal</span></button>
+      <h2>Appearance</h2>
+            <div class="flyout-item" style="cursor:default;display:flex;align-items:center;gap:10px;">
+              <span style="min-width:56px;">🎨 Theme</span>
+              <div class="theme-preview-grid" role="group" aria-label="Theme choices">
+                <button class="theme-preview-option" data-theme="default" onclick="setThemeVariant('default')" aria-label="Default theme" aria-pressed="false" title="Default"><span class="theme-preview-colors"><i></i><i></i><i></i></span><span>Default</span></button>
+                <button class="theme-preview-option" data-theme="modern" onclick="setThemeVariant('modern')" aria-label="Modern Aurora theme" aria-pressed="false" title="Modern Aurora"><span class="theme-preview-colors"><i></i><i></i><i></i></span><span>Modern</span></button>
+                <button class="theme-preview-option" data-theme="contrast" onclick="setThemeVariant('contrast')" aria-label="High Contrast theme" aria-pressed="false" title="High Contrast"><span class="theme-preview-colors"><i></i><i></i><i></i></span><span>Contrast</span></button>
+                <button class="theme-preview-option" data-theme="forest" onclick="setThemeVariant('forest')" aria-label="Forest theme" aria-pressed="false" title="Forest"><span class="theme-preview-colors"><i></i><i></i><i></i></span><span>Forest</span></button>
+                <button class="theme-preview-option" data-theme="ocean" onclick="setThemeVariant('ocean')" aria-label="Ocean theme" aria-pressed="false" title="Ocean"><span class="theme-preview-colors"><i></i><i></i><i></i></span><span>Ocean</span></button>
+                <button class="theme-preview-option" data-theme="rose" onclick="setThemeVariant('rose')" aria-label="Rose theme" aria-pressed="false" title="Rose"><span class="theme-preview-colors"><i></i><i></i><i></i></span><span>Rose</span></button>
+              </div>
+            </div>
+            <div class="flyout-item" style="cursor:default;display:flex;align-items:center;gap:8px;">
+              <label for="themeSlider" style="min-width:56px;font-size:11px;">Brightness</label>
+              <span style="font-size:10px;color:var(--t3);user-select:none;">Light</span>
+              <input id="themeSlider" type="range" min="0" max="100" step="1" value="100"
+                     oninput="themeMix=+this.value;applyThemeMix(themeMix);saveAll();"
+                     title="Adjust background brightness" aria-label="Background brightness"
+                     style="flex:1;min-width:60px;accent-color:var(--blue);cursor:pointer;"/>
+              <span style="font-size:10px;color:var(--t3);user-select:none;">Dark</span>
+              <span id="themeMixLabel" style="min-width:24px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);">100</span>
+            </div>
+
+            <div class="flyout-item theme-contrast-setting" style="cursor:default;display:block;">
+              <div class="theme-contrast-heading">Text contrast</div>
+              <div class="theme-contrast-presets" role="group" aria-label="Text contrast preset">
+                <button type="button" data-contrast-preset="aa" onclick="setThemeContrast('aa')" aria-pressed="false">Standard <span>AA · 4.5:1</span></button>
+                <button type="button" data-contrast-preset="aaa" onclick="setThemeContrast('aaa')" aria-pressed="false">High <span>AAA · 7:1</span></button>
+              </div>
+              <div id="themeContrastNote" class="theme-contrast-note">Normal text contrast target</div>
+            </div>
+
+      <h2>Backup</h2>
+      <button class="flyout-item" onclick="exportData()">📤 Export backup</button>
+      <label class="flyout-item">📥 Import backup<input type="file" style="display:none" onchange="importData(event)"></label>
+      <button class="flyout-item" onclick="copyBackup()">📋 Copy data</button>
+      <p class="settings-note" id="autoBackupNote">A backup is also saved on this phone when you leave the app.</p>
+      <h2>Data</h2>
+      <button class="flyout-item" onclick="clearDay()">🗑 Clear the selected day</button>
+      <button class="flyout-item" style="color:var(--red);" onclick="resetAllData()">🗑 Reset all data</button>
+    </section>
+  </main>
+
+  <div class="analysis-drawer" id="analysisDrawer">
+    <div class="drawer-handle-bar">
+      <button class="drawer-back" onclick="toggleAnalysisDrawer()">← Back</button>
+      <div class="drawer-title mirror-brand">Mirror</div>
+      <div class="analysis-drawer-tools">
+        <div class="analysis-range-tools">
+          <label for="analysisRangePreset">Range</label>
+          <select id="analysisRangePreset" onchange="setAnalysisRangePreset(this.value)">
+            <option value="7">7 days</option>
+            <option value="14" selected>14 days</option>
+            <option value="28">28 days</option>
+            <option value="90">90 days</option>
+            <option value="custom">Custom</option>
+          </select>
+          <div id="analysisCustomRange" class="analysis-custom-range" hidden>
+            <input type="date" id="analysisRangeStart" aria-label="Range start date">
+            <span>to</span>
+            <input type="date" id="analysisRangeEnd" aria-label="Range end date">
+            <button class="analysis-tool-btn" onclick="applyCustomAnalysisRange()">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="analysis-tabs" id="analysisTabs" role="tablist" aria-label="Analysis views">
+      <button type="button" class="atab active" id="atabGeneral" role="tab" aria-selected="true" aria-controls="tab-general" data-analysis-tab="general" onclick="switchAnalysisTab('general')">Overview</button>
+      <button type="button" class="atab" id="atabTime" role="tab" aria-selected="false" aria-controls="tab-time" data-analysis-tab="time" onclick="switchAnalysisTab('time')">Time Spent</button>
+    </div>
+    <div class="analysis-body" id="analysisBody">
+      <div class="analysis-tab-panel active" id="tab-general" role="tabpanel" aria-labelledby="atabGeneral"></div>
+      <div class="analysis-tab-panel" id="tab-time" role="tabpanel" aria-labelledby="atabTime"></div>
+    </div>
+  </div>
+
+  <nav class="tabbar">
+    <button data-view="today" class="active"><b>▦</b><span>Today</span></button>
+    <button data-view="mirror"><b>◔</b><span>Mirror</span></button>
+  </nav>
+</div>
+
+<div class="modal-overlay" id="dayStartModal" onclick="if(event.target===this)closeDayStartModal()">
+  <div class="modal-card" style="max-width:360px">
+    <div class="modal-header"><h3>🕐 Day Start Hour</h3><button class="modal-close" onclick="closeDayStartModal()">✕</button></div>
+    <div class="modal-body">
+      <p style="color:var(--t3);font-size:12px;line-height:1.4;margin-bottom:12px">What hour should the grid start at?</p>
+      <select id="dayStartSelect" style="width:100%;padding:9px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);color:var(--t0);font:600 14px 'JetBrains Mono',monospace;"></select>
+      <button class="blk-add-btn" style="margin-top:14px;width:100%;text-align:center" onclick="applyDayStartHour()">Set start hour</button>
+    </div>
+  </div>
+</div>
+
+<div class="emoji-picker-popover" id="emojiPickerPopover"></div>
+
+<div class="modal-overlay" id="categoryEditorModal" onclick="if(event.target===this)closeCategoryEditor()">
+  <div class="modal-card" style="max-width:520px">
+    <div class="modal-header"><h3>⚙ Customize Categories</h3><button class="modal-close" onclick="closeCategoryEditor()">✕</button></div>
+    <div class="modal-body">
+      <div id="categoryEditList"></div>
+      <div class="cat-edit-actions">
+        <button class="ctrl-btn" onclick="addCategory()">+ Add</button>
+        <button class="ctrl-btn" onclick="resetCategoriesToDefault()">↺ Reset</button>
+      </div>
+      <div class="cat-edit-hint">Past logged hours keep working even if you rename or recolor a category. The dropdown sets each category's benefit tier (Productive / Neutral / No Benefit / Negative), used in the Analysis breakdowns.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="vendor/capacitor.js"></script>
+<script src="vendor/synapse.js"></script>
+<script>window.synapse=window.outsystemsSynapse;</script>
+<script src="vendor/filesystem.js"></script>
+<script src="vendor/share.js"></script>
+<script src="vendor/app.js"></script>
+<script src="vendor/clipboard.js"></script>
+<script src="vendor/marked.umd.js"></script>
+<script src="backup-validation.js"></script>
+<script src="task-time.js"></script>
+<script type="module" src="analysis/index.js"></script>
+<script src="renderer.js"></script>
+<script src="mobile.js"></script>
+</body>
+</html>

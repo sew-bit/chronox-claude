@@ -1,0 +1,11 @@
+{
+  "appId": "com.hulet.chronosx",
+  "appName": "CHRONOSx",
+  "webDir": "www",
+  "backgroundColor": "#03050a",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
